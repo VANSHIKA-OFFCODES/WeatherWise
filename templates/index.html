@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Atmosphere</title>
+
+<link rel="stylesheet" href="/static/style.css">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body class="default">
+
+<a href="/" class="back-arrow">❮</a>
+
+<div class="theme-toggle">
+<label class="switch">
+<input type="checkbox" id="themeSwitch">
+<span class="slider"></span>
+</label>
+</div>
+
+<div class="container">
+
+<h1>Atmosphere</h1>
+
+<p class="subtitle">Real-time weather insights</p>
+
+<form method="POST" class="search-box">
+
+<input type="text" name="city" placeholder="Enter city">
+
+<button type="submit">Search</button>
+
+</form>
+
+<button class="location-btn" onclick="getLocationWeather()">
+Use My Location
+</button>
+
+{% if weather %}
+
+<div class="weather-card">
+
+<h2>{{weather.city}}</h2>
+
+<div class="temp">{{weather.temperature}}°C</div>
+
+<p>Humidity: {{weather.humidity}}%</p>
+
+<p>{{weather.description}}</p>
+
+</div>
+
+{% endif %}
+
+
+{% if temps %}
+
+<div class="forecast-card">
+
+<h3>5 Day Temperature Forecast</h3>
+
+<canvas id="forecastChart"></canvas>
+
+</div>
+
+<script>
+
+const ctx=document.getElementById("forecastChart")
+
+new Chart(ctx,{
+type:"line",
+data:{
+labels: {{labels | safe}},
+datasets:[{
+label:"Temperature °C",
+data: {{temps | safe}},
+borderWidth:3,
+fill:false
+}]
+}
+})
+
+</script>
+
+{% endif %}
+
+<h3 class="history-title">Recent Searches</h3>
+
+<ul>
+
+{% for city in history %}
+
+<li>{{city}}</li>
+
+{% endfor %}
+
+</ul>
+
+</div>
+
+<script src="/static/script.js"></script>
+
+</body>
+
+</html>

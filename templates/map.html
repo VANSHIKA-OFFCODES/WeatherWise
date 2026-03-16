@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Global Weather Map</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+
+body{
+margin:0;
+}
+
+#map{
+height:100vh;
+width:100%;
+}
+
+.back-arrow{
+position:absolute;
+top:20px;
+left:20px;
+z-index:1000;
+font-size:24px;
+text-decoration:none;
+background:rgba(0,0,0,0.6);
+color:white;
+padding:8px 12px;
+border-radius:8px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<a href="/" class="back-arrow">❮</a>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+var map = L.map('map').setView([20,0],2);
+
+
+/* BASE MAP */
+
+var baseMap = L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+maxZoom:19
+}).addTo(map);
+
+
+/* WEATHER LAYERS */
+
+var clouds = L.tileLayer(
+'https://tile.openweathermap.org/map/clouds_new/{z}/{x}/{y}.png?appid=906f0683c2b0e815c0c880a42faa539c',
+{opacity:0.6}
+);
+
+var rain = L.tileLayer(
+'https://tile.openweathermap.org/map/precipitation_new/{z}/{x}/{y}.png?appid=906f0683c2b0e815c0c880a42faa539c',
+{opacity:0.6}
+);
+
+var temperature = L.tileLayer(
+'https://tile.openweathermap.org/map/temp_new/{z}/{x}/{y}.png?appid=906f0683c2b0e815c0c880a42faa539c',
+{opacity:0.6}
+);
+
+var wind = L.tileLayer(
+'https://tile.openweathermap.org/map/wind_new/{z}/{x}/{y}.png?appid=906f0683c2b0e815c0c880a42faa539c',
+{opacity:0.6}
+);
+
+var pressure = L.tileLayer(
+'https://tile.openweathermap.org/map/pressure_new/{z}/{x}/{y}.png?appid=906f0683c2b0e815c0c880a42faa539c',
+{opacity:0.6}
+);
+
+
+
+
+var overlays = {
+"Clouds": clouds,
+"Rain": rain,
+"Temperature": temperature,
+"Wind": wind,
+"Pressure": pressure
+};
+
+L.control.layers(null, overlays).addTo(map);
+
+
+
+
+map.on("click",function(e){
+
+let lat=e.latlng.lat
+let lon=e.latlng.lng
+
+fetch(`/map_weather?lat=${lat}&lon=${lon}`)
+.then(res=>res.json())
+.then(data=>{
+
+L.popup()
+.setLatLng([lat,lon])
+.setContent(`
+<b>${data.city}</b><br>
+Temp: ${data.temp}°C<br>
+Humidity: ${data.humidity}%<br>
+${data.desc}
+`)
+.openOn(map)
+
+})
+
+})
+
+</script>
+
+</body>
+
+</html>
